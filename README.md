@@ -7,13 +7,12 @@
 - 搜索、筛选全部/已完成/未完成
 - 右键菜单：切换任务状态、删除任务
 - json本地保存任务：程序目录下 `todo.json` 储存所有任务，关闭程序不会丢失
+- 添加任务优先级
 ## 预览
 ### 主界面
 ![主界面](./screenshots/main.png)
-### 编辑任务弹窗
-![编辑弹窗](./screenshots/edit.png)
-### 右键菜单
-![右键菜单](./screenshots/rightmenu.png)
+### 优先级
+![主界面](./screenshots/task%20priority.png)
 ## 运行
 1. 环境依赖
 需要安装 Python 3.8 及以上版本

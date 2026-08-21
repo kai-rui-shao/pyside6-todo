@@ -11,19 +11,41 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if os.path.exists(self.todo_file):
             with open(self.todo_file,"r",encoding="utf-8") as f:
                 self.tasks = json.load(f)
+            for t in self.tasks:
+                if "priority" not in t:
+                    t["priority"]=0
+        else:
+            self.tasks=[]
 
     def save_tasks(self):
         with open(self.todo_file,"w",encoding="utf-8") as f:
             json.dump(self.tasks,f,ensure_ascii=False,indent=2)
 
-    def add_task(self):
-        text = self.lineEdit.text().strip()
+    def on_btn_add(self):
+        text = self.ui.lineEdit.text().strip()
         if not text:
             return
-        self.tasks.append({"text":text,"done":False})
-        self.lineEdit.clear()
-        self.refresh_list()
+        #读取下拉优先级
+        pri = self.ui.cbo_priority.currentIndex()
+
+        new_task = {
+            "text": text,
+            "done": False,
+            "priority": pri
+        }
+        self.tasks.append(new_task)
         self.save_tasks()
+        self.ui.lineEdit.clear()
+        self.refresh_list()
+
+    def get_priority_color(self, pri:int):
+        from PySide6.QtGui import QColor
+        if pri == 2:
+            return QColor("#ff4444")
+        elif pri == 1:
+            return QColor("#4488ff")
+        else:
+            return QColor("#dddddd")
 
     def toggle_done(self, item):
         idx = self.listWidget.row(item)
@@ -37,6 +59,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
+        self.ui: Ui_MainWindow=self
         self.setWindowTitle("Todo待办")
         self.setStyleSheet("""
     QMainWindow{
@@ -118,7 +141,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.load_tasks()
 
         # 绑定信号
-        self.btnAdd.clicked.connect(self.add_task)
+        self.btnAdd.clicked.connect(self.on_btn_add)
         self.btnDel.clicked.connect(self.delete_task)
         self.listWidget.itemDoubleClicked.connect(self.toggle_done)
         self.btnClearAll.clicked.connect(self.clear_all)# 开启列表右键菜单
@@ -186,27 +209,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 filtered.append(t)
         self.refresh_list(filtered)
     def refresh_list(self):
-        self.listWidget.clear()
-        search_text = self.le_search.text().lower()
-        combo_idx = self.combo_filter.currentIndex()
+        from PySide6.QtWidgets import QListWidgetItem
+        from PySide6.QtGui import QFont
 
-        for task in self.tasks:
-            # 1. 先判断下拉筛选
-            if combo_idx == 1 and not task["done"]:
-                continue
-            if combo_idx == 2 and task["done"]:
-                continue
-            # 2. 再判断搜索文字
-            if search_text not in task["text"].lower():
-                continue
+        self.ui.listWidget.clear()
+        #高优先级排在最上面
+        self.tasks.sort(key=lambda x:x["priority"], reverse=True)
 
-            item = QListWidgetItem(task["text"])
-            if task["done"]:
-                item.setForeground(QColor("#94a3b8"))
+        for t in self.tasks:
+            item = QListWidgetItem()
+            item.setText(t["text"])
+            item.setForeground(self.get_priority_color(t["priority"]))
+
+            if t["done"]:
                 f = QFont()
                 f.setStrikeOut(True)
                 item.setFont(f)
-            self.listWidget.addItem(item)
+
+            item.setData(100, t)
+            self.ui.listWidget.addItem(item)
 
 if __name__ == "__main__":
     import sys

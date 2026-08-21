@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>265</width>
+    <width>321</width>
     <height>500</height>
    </rect>
   </property>
@@ -16,15 +16,40 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout">
+     <layout class="QHBoxLayout" name="horizontalLayout" stretch="6,2,2">
       <item>
        <widget class="QLineEdit" name="lineEdit">
+        <property name="minimumSize">
+         <size>
+          <width>50</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
         <property name="placeholderText">
          <string>创建任务...</string>
         </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cbo_priority">
+        <item>
+         <property name="text">
+          <string>普通</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>中等</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>高优先级</string>
+         </property>
+        </item>
        </widget>
       </item>
       <item>
@@ -70,8 +95,8 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>265</width>
-     <height>22</height>
+     <width>321</width>
+     <height>33</height>
     </rect>
    </property>
   </widget>
